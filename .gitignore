@@ -3,3 +3,6 @@ __pycache__/
 *.db
 .venv/
 node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
