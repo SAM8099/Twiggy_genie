@@ -1,0 +1,10 @@
+fastapi==0.168.3
+uvicorn[standard]
+sqlalchemy==2.1.10
+psycopg[binary]
+pydantic==2.14.4
+mcp==2.4.0
+httpx
+httpx2
+argon2-cffi
+pytest
