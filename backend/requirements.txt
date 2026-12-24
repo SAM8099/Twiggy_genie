@@ -8,3 +8,4 @@ httpx
 httpx2
 argon2-cffi
 pytest
+pytest-cov

@@ -1,8 +1,11 @@
+import time
 from datetime import datetime
 from types import SimpleNamespace
 
 import httpx
+import pytest
 
+import config as startup_config
 from app import config
 from agent import confirm
 from services import guardrails as g
@@ -94,3 +97,54 @@ def test_password_rules(server):
         assert r.status_code == 422, bad
     ok = httpx.post(f"{server}/api/auth/signup", json={**base, "password": "Blue-Mango-42x"})
     assert ok.status_code == 200
+
+
+def test_login_and_duplicate_signup(server):
+    body = {"email": "dup@test.local", "password": "Blue-Mango-42x", "diet": "veg",
+            "allergens": [], "city": "Pune", "address": "x", "budget": 500}
+    assert httpx.post(f"{server}/api/auth/signup", json=body).status_code == 200
+    assert httpx.post(f"{server}/api/auth/signup", json=body).status_code == 409
+    assert httpx.post(f"{server}/api/auth/login",
+                      json={"email": "dup@test.local", "password": "Wrong-Password-1!"}).status_code == 401
+    token = httpx.post(f"{server}/api/auth/login",
+                       json={"email": "dup@test.local", "password": "Blue-Mango-42x"}).json()["token"]
+    assert httpx.get(f"{server}/api/profile", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+def test_cart_different_restaurant_and_set_mode(new_user):
+    client = new_user(city="Mumbai")
+    restaurants = client.get("/api/restaurants").json()["restaurants"]
+    d1 = restaurants[0]["matching_dishes"][0]["id"]
+    d2 = restaurants[1]["matching_dishes"][0]["id"]
+    assert add(client, d1).status_code == 200
+    conflict = add(client, d2)
+    assert conflict.status_code == 400 and conflict.json()["error"] == "different_restaurant"
+    replaced = client.post("/api/cart/items", json={"dish_id": d2, "quantity": 2, "replace_cart": True})
+    assert replaced.status_code == 200 and replaced.json()["items"][0]["quantity"] == 2
+    cleared = client.post("/api/cart/items", json={"dish_id": d2, "quantity": 0, "mode": "set"})
+    assert cleared.status_code == 200 and cleared.json()["items"] == []
+
+
+def test_order_cancel_and_stage_guard(new_user, monkeypatch):
+    client = new_user(budget=5000)
+    dish = open_dish(client, "Chicken Biryani")
+    add(client, dish["id"])
+    cid = client.post("/api/orders/preview", json={}).json()["confirmation_id"]
+    order_id = client.post("/api/orders", json={"confirmation_id": cid}).json()["order_id"]
+    cancelled = client.post(f"/api/orders/{order_id}/cancel")
+    assert cancelled.status_code == 200 and cancelled.json()["status"] == "CANCELLED"
+
+    add(client, dish["id"])
+    cid2 = client.post("/api/orders/preview", json={}).json()["confirmation_id"]
+    order_id2 = client.post("/api/orders", json={"confirmation_id": cid2}).json()["order_id"]
+    monkeypatch.setattr(config, "SIM_STEP", 0.001)
+    time.sleep(0.01)
+    too_late = client.post(f"/api/orders/{order_id2}/cancel")
+    assert too_late.status_code == 400 and too_late.json()["error"] == "cannot_cancel"
+
+
+def test_startup_missing_env_raises(monkeypatch):
+    monkeypatch.setattr(config, "LLM_API_KEY", "")
+    assert "LLM_API_KEY" in startup_config.check_environment_keys()
+    with pytest.raises(RuntimeError, match="LLM_API_KEY"):
+        startup_config.startup()
