@@ -12,6 +12,10 @@ _sock.close()
 os.environ.update(DATABASE_URL=os.getenv("TEST_DATABASE_URL") or f"sqlite:///{tempfile.mkdtemp()}/t.db",
                   IGNORE_OPEN_HOURS="true",
                   MCP_URL=f"http://127.0.0.1:{PORT}/mcp")
+os.environ.setdefault("WEB_ORIGINS", "http://localhost:3000")
+os.environ.setdefault("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
+os.environ.setdefault("LLM_API_KEY", "test-key")
+os.environ.setdefault("LLM_MODEL", "gemini-3.8-flash")
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402

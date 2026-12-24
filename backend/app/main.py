@@ -11,6 +11,7 @@ from authentication import controller
 from api import commerce
 from database.config import Session
 from services.errors import DomainError
+from config import startup
 
 
 def create_app() -> FastAPI:
@@ -18,6 +19,7 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app):
+        startup()
         seed()
         async with mcp_server.mcp.session_manager.run():
             yield

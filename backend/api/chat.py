@@ -1,5 +1,4 @@
 import json
-import logging
 from fastapi import APIRouter, Depends, Header
 from fastapi.responses import StreamingResponse
 
@@ -7,7 +6,9 @@ from database import models as m
 from agent import loop
 from authentication.dependencies import current_user, get_db
 from schemas.chat import ChatIn
+from utils.logging import setup_logger
 
+log = setup_logger()
 router = APIRouter(prefix="/api/chat")
 
 
@@ -21,7 +22,7 @@ async def chat(body: ChatIn, authorization: str = Header(""), user=Depends(curre
             async for event in loop.run(user.id, token, body.message):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         except Exception:
-            logging.exception("chat failed")
+            log.error("Error in chat stream", exc_info=True)
             yield f"data: {json.dumps({'type': 'error', 'text': 'Something went wrong'})}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream")
