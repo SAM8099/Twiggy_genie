@@ -1,0 +1,27 @@
+name: Evals
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Backend URL
+        required: true
+        default: https://twiggy-genie-otr3.onrender.com
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Wake the server
+        run: curl --retry 10 --retry-delay 10 --retry-all-errors -fsS "${{ inputs.url }}/health"
+      - run: python evals/run.py --url "${{ inputs.url }}" --pause 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/

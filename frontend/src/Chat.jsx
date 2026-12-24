@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { api, chat } from "./api";
+import Sidebar from "./Sidebar.jsx";
+
+const PROMPTS = [
+  "Something spicy under ₹300 that arrives in 30 minutes",
+  "A light healthy lunch under ₹250",
+  "Surprise me with a veg dinner",
+  "Dessert under ₹150",
+];
 
 const short = (v) => JSON.stringify(v).slice(0, 140);
 
@@ -29,10 +37,11 @@ function CartPanel({ cart, order }) {
 }
 
 export default function Chat() {
-  const [log, setLog] = useState([]);       // {kind: user|bot|tool|notice|error, text}
+  const [log, setLog] = useState([]);       
   const [cart, setCart] = useState(null);
-  const [order, setOrder] = useState(null);
-  const [waiting, setWaiting] = useState(false); // a preview is waiting for "yes"
+  const [orders, setOrders] = useState([]);
+  const order = orders[0] || null;
+  const [waiting, setWaiting] = useState(false); 
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const end = useRef(null);
@@ -40,9 +49,8 @@ export default function Chat() {
   useEffect(() => { api("/api/cart").then(setCart).catch(() => {}); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [log]);
 
-  // Poll the latest order so its status moves along as the simulator advances it.
   useEffect(() => {
-    const load = () => api("/api/orders").then((o) => setOrder(o[0] || null)).catch(() => {});
+    const load = () => api("/api/orders").then(setOrders).catch(() => {});
     load();
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
@@ -65,7 +73,7 @@ export default function Chat() {
         if (e.type === "cart") setCart(e.cart);
         if (e.type === "error") add({ kind: "error", text: e.text });
       });
-      api("/api/orders").then((o) => setOrder(o[0] || null)).catch(() => {});
+      api("/api/orders").then(setOrders).catch(() => {});
     } catch (err) {
       add({ kind: "error", text: err.message });
     } finally {
@@ -81,15 +89,22 @@ export default function Chat() {
 
   return (
     <div className="chat">
+      <Sidebar orders={orders} onPick={send} busy={busy}/>
       <section className="card messages">
         {!log.length && (
-          <p className="muted">
-            Try: “order something spicy under ₹300 that arrives in 30 minutes”. I’ll always show your cart
-            and wait for a yes before ordering.
-          </p>
+          <div className="hero">
+            <h2>What are you craving?</h2>
+            <p className="muted">
+              I’ll find dishes that fit your diet and allergies, show your cart, and only order after you say yes.
+            </p>
+            <div className="prompts">
+              {PROMPTS.map((p) => (
+                <button key={p} className="secondary" onClick={() => send(p)} disabled={busy}>{p}</button>
+              ))}
+            </div>
+          </div>
         )}
         {log.map((m, i) => <div key={i} className={`msg ${m.kind}`}>{m.text}</div>)}
-        {busy && <div className="msg tool">Genie is working…</div>}
         <div ref={end} />
       </section>
       {waiting && (

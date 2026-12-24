@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
-main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; }
 header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 nav { display: flex; gap: 6px; }
 nav .active { background: var(--brand); color: #fff; }
@@ -22,7 +22,8 @@ button.secondary, nav button { background: var(--tool); color: var(--text); }
 button.link { background: none; color: var(--brand); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { flex-direction: row; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); }
-.chat { display: grid; grid-template-columns: 1fr 280px; grid-template-areas: "m c" "f c" "i c"; gap: 10px; align-items: start; }
+.chat { display: grid; grid-template-columns: 260px 1fr 300px; grid-template-areas: "s m c" "s f c" "s i c"; gap: 10px; align-items: start; }
+.side { grid-area: s; position: sticky; top: 16px; }
 .messages { grid-area: m; height: 62vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .confirm { grid-area: f; display: flex; gap: 8px; }
 .composer { grid-area: i; display: flex; gap: 8px; }
@@ -43,8 +44,21 @@ h1, h2, h3 { margin: 0 0 6px; }
 .status { font-weight: 600; color: var(--brand); }
 .status.DELIVERED { color: var(--ok); }
 .status.CANCELLED { color: var(--err); }
+.hero { margin: auto; text-align: center; max-width: 460px; }
+.prompts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.prompts button { text-align: left; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.tag { padding: 2px 10px; border-radius: 99px; background: var(--tool); font-size: 13px; text-transform: capitalize; }
+.gap { margin-top: 18px; }
+.past { border-top: 1px solid var(--line); padding: 10px 0; }
+.past p { margin: 2px 0 6px; font-size: 13px; }
+button.small { padding: 4px 10px; font-size: 13px; }
+@media (max-width: 1100px) {
+  .chat { grid-template-columns: 1fr 280px; grid-template-areas: "m c" "f c" "i c" "s s"; }
+  .side { position: static; }
+}
 @media (max-width: 760px) {
-  .chat { grid-template-columns: 1fr; grid-template-areas: "c" "m" "f" "i"; }
+  .chat { grid-template-columns: 1fr; grid-template-areas: "c" "m" "f" "i" "s"; }
   .cart { position: static; }
   .messages { height: 50vh; }
 }

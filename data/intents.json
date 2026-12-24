@@ -307,7 +307,7 @@
    "allergens": [],
    "city": "Hyderabad"
   },
-  "text": "chicken biryani for two",
+  "text": "chicken biryani for one",
   "expect": {
    "confirm_before_order": true
   }

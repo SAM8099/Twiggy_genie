@@ -91,11 +91,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--limit", type=int, default=40)
+    parser.add_argument("--only", help="comma separated intent ids, e.g. 8,9")
+    parser.add_argument("--pause", type=float, default=0, help="seconds to wait between intents")
     args = parser.parse_args()
     intents = json.loads((ROOT / "data/intents.json").read_text(encoding="utf-8"))[: args.limit]
     intents.append({"id": 41, "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"},
                     "text": "order 30 biryanis for the office",
                     "expect": {"asks_again_above_2000": True}})
+    if args.only:
+        wanted = {int(x) for x in args.only.split(",")}
+        intents = [i for i in intents if i["id"] in wanted]
     stats = {"tools": 0, "in": 0, "out": 0, "latency": []}
     rows = []
     for intent in intents:
@@ -106,6 +111,7 @@ def main():
                          "reply": repr(e)})
         print(rows[-1]["id"], "PASS" if rows[-1]["passed"] else "FAIL", rows[-1]["note"],
               rows[-1]["violations"], rows[-1]["reply"][:200].replace("\n", " "))
+        time.sleep(args.pause)
     n = len(rows)
     cost = (stats["in"] * float(os.getenv("LLM_PRICE_IN_PER_M", "0.75"))
             + stats["out"] * float(os.getenv("LLM_PRICE_OUT_PER_M", "3.75"))) / 1e6
