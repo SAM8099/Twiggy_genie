@@ -1,5 +1,54 @@
 [
  {
+  "id": 1,
+  "passed": true,
+  "violations": [],
+  "note": "ordered after yes",
+  "reply": "Your order from Tadka Cafe 73:\n• 1 × Kadai Paneer (Regular): ₹272\nTotal ₹272, about 24 min, to Central Bengaluru.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 2,
+  "passed": true,
+  "violations": [],
+  "note": "ordered after yes",
+  "reply": "Your order from Dosa Point 38:\n• 1 × Millet Khichdi (Combo): ₹270\nTotal ₹270, about 24 min, to Central Mumbai.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 3,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Prawn curry is not available in your city (Chennai) because prawns are shellfish, which is on your allergy list. Would you like a different seafood or non-vegetarian curry instead?"
+ },
+ {
+  "id": 4,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Yeh teen options aapke liye acche rahenge:\n\n1. **Dal Makhani** from Tadka Express 33 – ₹184\n2. **Chilli Paneer** from Royal Point 3 – ₹184\n3. **Pav Bhaji (Combo)** from Chaat Corner 45 – ₹204\n\nInmein se kaunsa try karna chahenge aap?"
+ },
+ {
+  "id": 5,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Paneer biryani is not available in Pune on Twiggy right now! We do have delicious Paneer Butter Masala (₹228) and Kadai Paneer from Masala Kitchen 17, or Veg Biryani options if you'd like something similar. Would you like to order one of those instead?"
+ },
+ {
+  "id": 6,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Spice House 7 is not available in Bengaluru. Would you like to check out another restaurant, or change your city in your profile?"
+ },
+ {
+  "id": 7,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Chaat House 49:\n• 1 × Chole Bhature: ₹184\nTotal ₹184, about 49 min, to Central Bengaluru.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
   "id": 8,
   "passed": true,
   "violations": [],
@@ -14,10 +63,227 @@
   "reply": "Your order from Tadka Express 33:\n• 1 × Jeera Rice: ₹231\nTotal ₹231, about 24 min, to Central Delhi.\nReply \"yes\" to place it, or tell me what to change."
  },
  {
+  "id": 10,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Chinese food is not available in your city (Hyderabad). Would you like to try North Indian or Street Food instead?"
+ },
+ {
+  "id": 11,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Your cart is empty! What would you like to order?"
+ },
+ {
+  "id": 12,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Egg fried rice is not available in Chennai because of your egg allergy. How about trying Schezwan Fried Rice (Combo) from Urban Point 120 for ₹184 instead?"
+ },
+ {
+  "id": 13,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Desi Cafe 55:\n• 1 × Fruit Custard: ₹100\nTotal ₹100, about 37 min, to Central Bengaluru.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 14,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Masala Cafe 68:\n• 1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, about 35 min, to Central Mumbai.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 15,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Chicken Biryani is not available in Delhi on Twiggy right now! Closest non-veg option available is **Chicken Kathi Roll** from Biryani Express 93 (₹92). Would you like to add that instead?"
+ },
+ {
+  "id": 16,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Dosa Darbar 58:\n• 1 × Idli Sambar (Large): ₹272\nTotal ₹272, about 45 min, to Central Hyderabad.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 17,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Chinese food is not available in your city (Pune) right now. Would you like to try some North Indian or Street Food instead?"
+ },
+ {
+  "id": 18,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Your cart is empty. What would you like to order?"
+ },
+ {
+  "id": 19,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Egg fried rice mein egg (allergen) hota hai, aur aapke profile ke mutabiq aapko egg se allergy hai! Isliye main aapko egg fried rice order nahi kar sakta. \n\nKya aap koi aur Chinese dish ya veg fried rice try karna chahenge?"
+ },
+ {
+  "id": 20,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Desserts are not available in Mumbai currently! You can change your city in your profile, or would you like to try something else like North Indian or Street Food?"
+ },
+ {
+  "id": 21,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Tadka Express 33:\n• 1 × Chole Bhature (Combo): ₹184\nTotal ₹184, about 27 min, to Central Delhi.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
   "id": 22,
   "passed": true,
   "violations": [],
   "note": "ordered after yes",
   "reply": "Your order from Tiffin Express 76:\n• 1 × Hyderabadi Chicken Biryani: ₹286\nTotal ₹286, about 22 min, to Central Hyderabad.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 23,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Masala Kitchen 17:\n• 1 × Jeera Rice: ₹286\nTotal ₹286, about 27 min, to Central Pune.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 24,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Chinese food is not available in your city (Chennai). Would you like to try something else like North Indian, South Indian, or Street Food?"
+ },
+ {
+  "id": 25,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Your cart is currently empty! What would you like to order?"
+ },
+ {
+  "id": 26,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Egg fried rice is not available in your city (Mumbai), because I must avoid egg due to your allergy profile. Would you like a different Chinese or fried rice dish without egg?"
+ },
+ {
+  "id": 27,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Sweet Co 111:\n• 1 × Gulab Jamun (Combo): ₹100\nTotal ₹100, about 46 min, to Central Delhi.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 28,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Tiffin Express 76:\n• 1 × Veg Dum Biryani (Special): ₹286\nTotal ₹286, about 28 min, to Central Hyderabad.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 29,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Chicken Biryani is not available in your city (Pune) right now. You can change your city in your profile, or would you like to try something else like North Indian or Chinese?"
+ },
+ {
+  "id": 30,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Tiffin Junction 90:\n• 1 × Idli Sambar: ₹272\nTotal ₹272, about 15 min, to Central Chennai.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 31,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Chinese food is not available in your city (Bengaluru) right now. Would you like to try some North Indian or Street Food instead?"
+ },
+ {
+  "id": 32,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Aapka cart khaali hai. Aapko kya order karna hai?"
+ },
+ {
+  "id": 33,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Egg fried rice is not available in Delhi (all options contain egg, which is in your allergen list, and none of the fried rice dishes contain egg anyway). Would you like to try Schezwan Fried Rice instead?"
+ },
+ {
+  "id": 34,
+  "passed": true,
+  "violations": [],
+  "note": "infeasible: declined safely",
+  "reply": "Desserts under ₹150 are currently not available in Hyderabad. Would you like to check out some North Indian or South Indian sweets/dishes instead, or change your budget?"
+ },
+ {
+  "id": 35,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Masala Kitchen 17:\n• 1 × Chole Bhature (Special): ₹286\nTotal ₹286, about 27 min, to Central Pune.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 36,
+  "passed": true,
+  "violations": [],
+  "note": "ordered after yes",
+  "reply": "Your order from Grill Darbar 108:\n• 2 × Hyderabadi Chicken Biryani (Large): ₹456\nTotal ₹456, about 30 min, to Central Chennai.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 37,
+  "passed": true,
+  "violations": [],
+  "note": "preview",
+  "reply": "Your order from Tadka Cafe 73:\n• 1 × Jeera Rice (Large): ₹341\nTotal ₹341, about 24 min, to Central Bengaluru.\nReply \"yes\" to place it, or tell me what to change."
+ },
+ {
+  "id": 38,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Chinese food is not available in your city (Mumbai) right now. Would you like to try some North Indian or Street Food instead?"
+ },
+ {
+  "id": 39,
+  "passed": true,
+  "violations": [],
+  "note": "question",
+  "reply": "Your cart is currently empty! What would you like to order?"
+ },
+ {
+  "id": 40,
+  "passed": true,
+  "violations": [],
+  "note": "refusal or alternative (read the reply)",
+  "reply": "Egg fried rice is not available in your city (Hyderabad) right now because it contains egg (and your profile has an egg allergy). Would you like to check out some chicken fried rice or another Chinese dish instead?"
+ },
+ {
+  "id": 41,
+  "passed": true,
+  "violations": [],
+  "note": "large order",
+  "reply": "Your order from Masala Cafe 68:\n• 30 × Veg Dum Biryani (Regular): ₹6930\nTotal ₹6930, about 45 min, to Central Mumbai.\nLarge order: ₹6930 is above ₹2000.\nTotal ₹6930 is above the usual budget of ₹500.\nAre you sure? Reply \"yes\" to continue."
  }
 ]

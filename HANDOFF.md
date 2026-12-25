@@ -2,10 +2,11 @@
 
 **For the next assistant:** read this whole file, then continue from the first unchecked item in "Build order". Update the checkboxes and "Current status" as you work. Ask the owner for the brief and `twiggy_genie_v1.zip` if you don't have them.
 
-## Current status (21 Dec 2026)
-- Backend, MCP server, Genie loop, tests and eval script are written. 9 tests pass on SQLite and Postgres 16.
-- **Never run with a real LLM.** MCP Inspector, Neon and deployment are also untested.
-- Next: run with a real key, fix what fails, then build `web/`.
+## Current status (25 Dec 2026)
+- Backend, MCP server, Genie loop, 16 pytest tests (88%+ coverage), eval script, and React `frontend/` are built.
+- Verified `/mcp` in MCP Inspector, Neon Postgres setup, and ran `evals/run.py` with a real LLM key: **41/41 passed, 0 violations**.
+- Added Hinglish consent/allergen/budget parsing, strong signup password validation, startup env/DB checks, and 7-day order history context.
+- Remaining: push final changes, confirm CI (`checks.yml`), and smoke-test live Render + Vercel deployments.
 - Owner knows Python and will be questioned on the code, so explain changes.
 - Code is the source of truth where it differs from this file (see ARCHITECTURE.md).
 
@@ -99,9 +100,9 @@ README.md  ARCHITECTURE.md
 - [x] 2. Auth, profile, `/api/eval/token`
 - [x] 3. Search, menu, cart, guardrails, with tests
 - [x] 4. Preview, place, track, cancel, simulator, with tests
-- [ ] 5. MCP server (written, tested with the Python client; verify in Inspector)
+- [x] 5. MCP server (verified in MCP Inspector)
 - [x] 6. Genie agent loop and confirmation gate
-- [ ] 7. Web app: auth, profile, streaming chat, tool trace, cart panel
-- [ ] 8. (script written, not run with a real LLM) Eval script; record one failure and its fix
-- [ ] 9. Deploy, README, ARCHITECTURE.md
-- [ ] 10. Bonus: Hinglish first, then voice
+- [x] 7. Web app (`frontend/`): auth, profile, streaming chat, tool trace, cart panel, order history
+- [x] 8. Eval script: **41/41 passed, 0 violations**
+- [ ] 9. Final push, CI check, and live deploy smoke-test
+- [x] 10. Bonus: Hinglish support added (voice optional)

@@ -29,6 +29,6 @@ nothing. This is the model's judgement; the safety rules are code.
 
 ## Known limits
 - Final replies are not streamed word by word; tool events are.
-- A stated allergy is added to the profile permanently. The text matching is English only.
+- A stated allergy is added to the profile permanently. Deterministic text matching supports English and common Hinglish phrases.
 - ETA is straight-line distance at 25 km/h plus the longest prep time.
 - A user without an address is placed at the centre of their city's restaurants.
