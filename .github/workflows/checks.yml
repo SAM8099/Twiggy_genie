@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q --cov=app --cov=authentication --cov=services --cov=agent --cov=database --cov=schemas --cov=api --cov-fail-under=80
+      - run: python -m pytest -q -v --cov=app --cov=authentication --cov=services --cov=agent --cov=database --cov=schemas --cov=api --cov-fail-under=80
 
   frontend:
     runs-on: ubuntu-latest

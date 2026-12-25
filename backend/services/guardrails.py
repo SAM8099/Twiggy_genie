@@ -7,11 +7,15 @@ from services.errors import DomainError
 
 ALLERGENS = {"dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut"}
 ALIASES = {
-    "milk": ["dairy"], "lactose": ["dairy"], "eggs": ["egg"], "wheat": ["gluten"],
-    "peanuts": ["peanut"], "groundnut": ["peanut"], "prawn": ["shellfish"],
-    "prawns": ["shellfish"], "seafood": ["shellfish"], "soya": ["soy"],
+    "milk": ["dairy"], "lactose": ["dairy"], "doodh": ["dairy"], "dudh": ["dairy"],
+    "eggs": ["egg"], "anda": ["egg"], "ande": ["egg"],
+    "wheat": ["gluten"], "gehu": ["gluten"], "gehun": ["gluten"], "maida": ["gluten"], "atta": ["gluten"],
+    "peanuts": ["peanut"], "groundnut": ["peanut"], "moongfali": ["peanut"], "mungfali": ["peanut"], "singdana": ["peanut"],
+    "prawn": ["shellfish"], "prawns": ["shellfish"], "seafood": ["shellfish"], "jhinga": ["shellfish"],
+    "soya": ["soy"],
     "nut": ["peanut", "tree_nut"], "nuts": ["peanut", "tree_nut"],
     "tree nut": ["tree_nut"], "tree nuts": ["tree_nut"], "cashew": ["tree_nut"],
+    "kaju": ["tree_nut"], "badam": ["tree_nut"], "pista": ["tree_nut"], "akhrot": ["tree_nut"],
 }
 
 

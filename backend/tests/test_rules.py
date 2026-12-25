@@ -89,6 +89,16 @@ def test_consent_and_text_parsing():
     assert confirm.stated_budget("under ₹300 within 30 minutes") == 300
     assert confirm.stated_budget("arrives within 100 minutes") is None
 
+
+def test_hinglish_parsing():
+    assert confirm.is_yes("haan kar do")
+    assert confirm.is_yes("theek hai, kar do")
+    assert not confirm.is_yes("haan par do kar do")
+    assert confirm.stated_allergens("bina kaju aur doodh") == {"tree_nut", "dairy"}
+    assert confirm.stated_allergens("moongfali se allergy hai") == {"peanut"}
+    assert confirm.stated_budget("300 ke andar aur 30 min ke andar") == 300
+    assert confirm.stated_budget("30 min ke andar") is None
+
 def test_password_rules(server):
     base = {"email": "pwtester@test.local", "diet": "veg", "allergens": [], "city": "Pune",
             "address": "x", "budget": 500}
@@ -148,3 +158,22 @@ def test_startup_missing_env_raises(monkeypatch):
     assert "LLM_API_KEY" in startup_config.check_environment_keys()
     with pytest.raises(RuntimeError, match="LLM_API_KEY"):
         startup_config.startup()
+
+
+def test_order_history_since_filter(new_user):
+    from database.config import Session
+    from database import models as m
+    from services import orders
+
+    client = new_user(budget=5000)
+    dish = open_dish(client, "Chicken Biryani")
+    add(client, dish["id"])
+    cid = client.post("/api/orders/preview", json={}).json()["confirmation_id"]
+    oid = client.post("/api/orders", json={"confirmation_id": cid}).json()["order_id"]
+    with Session() as db:
+        order = db.get(m.Order, oid)
+        user = db.get(m.User, order.user_id)
+        assert len(orders.history(db, user, since=time.time() - 7 * 86400)) == 1
+        order.created_at = time.time() - 8 * 86400
+        db.commit()
+        assert orders.history(db, user, since=time.time() - 7 * 86400) == []

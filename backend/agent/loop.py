@@ -5,6 +5,7 @@ and a preview from an earlier turn is waiting.
 """
 import asyncio
 import json
+import time
 from collections import defaultdict
 import httpx
 import httpx2
@@ -106,7 +107,7 @@ async def _turn(client, user_id, message, llm):
             db.commit()
             yield {"type": "notice", "text": f"Added to your allergens: {', '.join(new)}"}
         recent = "; ".join(f"{o.restaurant_name}: " + ", ".join(i.name for i in o.items)
-                           for o in orders.history(db, user, 3)) or "none"
+                           for o in orders.history(db, user, limit=20, since=time.time() - 7 * 86400)) or "none"
         system = SYSTEM.format(diet=user.diet, allergens=user.allergens or "none",
                                city=user.city, budget=user.budget, recent=recent)
 

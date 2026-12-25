@@ -97,9 +97,11 @@ def describe(db, order) -> OrderOut:
                       total=order.total, address=order.address)
 
 
-def history(db, user, limit=20) -> list[OrderOut]:
-    stmt = (select(m.Order).where(m.Order.user_id == user.id)
-            .order_by(m.Order.created_at.desc()).limit(limit))
+def history(db, user, limit=10, since: float | None = None) -> list[OrderOut]:
+    stmt = select(m.Order).where(m.Order.user_id == user.id)
+    if since is not None:
+        stmt = stmt.where(m.Order.created_at >= since)
+    stmt = stmt.order_by(m.Order.created_at.desc()).limit(limit)
     return [describe(db, o) for o in db.scalars(stmt)]
 
 

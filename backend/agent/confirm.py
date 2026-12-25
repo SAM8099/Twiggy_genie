@@ -3,15 +3,28 @@ import re
 
 from services.guardrails import ALIASES, ALLERGENS
 
-YES = re.compile(r"\s*(yes|y|yep|yeah|confirm|confirmed|go ahead|place (it|the order|order)|"
-                 r"haan|haan kar do)([ ,]+(please|place it|place the order|go ahead|confirm))?[.! ]*", re.I)
+YES = re.compile(
+    r"\s*(yes|y|yep|yeah|confirm|confirmed|go ahead|place (it|the order|order)|"
+    r"haan|ha|haan\s*ji|haanji|haan\s*kar\s*do|kar\s*do|order\s*kar\s*do|"
+    r"theek\s*hai|thik\s*hai|chalega|bilkul|ok\s*kar\s*do|ji)"
+    r"([ ,]+(please|pls|place it|place the order|go ahead|confirm|kar\s*do|bhaiya))?[.! ]*",
+    re.I,
+)
 
 _WORD = "(?:" + "|".join(sorted(ALLERGENS | set(ALIASES), key=len, reverse=True)) + r")\b"
-_LIST = rf"{_WORD}(?:\s*(?:,|and|or|&)?\s*{_WORD})*"
-AVOID = [re.compile(rf"\b(?:allergic to|allergy to|no|without)\s+({_LIST})", re.I),
-         re.compile(rf"\b({_WORD})[\s-]+(?:free|allergy)\b", re.I)]
-BUDGET = re.compile(r"(?:under|below|within|less than|max|budget(?: of| is)?)\s*(?:₹|rs\.?|inr)?\s*"
-                    r"(\d{2,6})\b(?!\s*(?:min|km))", re.I)
+_LIST = rf"{_WORD}(?:\s*(?:,|and|or|aur|ya|&)?\s*{_WORD})*"
+AVOID = [
+    re.compile(rf"\b(?:allergic to|allergy to|no|without|bina)\s+({_LIST})", re.I),
+    re.compile(rf"\b({_WORD})[\s-]+(?:free|allergy)\b", re.I),
+    re.compile(rf"\b({_LIST})\s+(?:mat\s+daa?lna|nahi\s+chahiye|nhi\s+chahiye|se\s+allergy(?:\s+hai)?)\b", re.I),
+]
+BUDGET = re.compile(
+    r"(?:under|below|within|less than|max|budget(?: of| is)?)\s*(?:₹|rs\.?|inr)?\s*"
+    r"(\d{2,6})\b(?!\s*(?:min|mins|minute|minutes|km))|"
+    r"(?:₹|rs\.?|inr)?\s*(\d{2,6})\b(?!\s*(?:min|mins|minute|minutes|km|baje))\s*"
+    r"(?:rupees?|rs\.?|inr)?\s*(?:ke\s+andar|ke\s+neeche|ke\s+niche|se\s+kam|tak)\b",
+    re.I,
+)
 
 
 def is_yes(message: str) -> bool:
@@ -26,5 +39,5 @@ def stated_allergens(message: str) -> set[str]:
 
 
 def stated_budget(message: str) -> int | None:
-    found = BUDGET.findall(message.replace(",", ""))
-    return int(found[-1]) if found else None
+    found = [int(a or b) for a, b in BUDGET.findall(message.replace(",", ""))]
+    return found[-1] if found else None
