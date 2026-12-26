@@ -4,7 +4,7 @@ Commerce API, MCP server, Genie agent and React web app.
 
 ## Run locally (Python 3.12)
 ```bash
-cp .env.example backend/.env        # fill in required settings (LLM_*, WEB_ORIGINS, MCP_URL); BREVO_* is optional
+cp .env.example backend/.env        
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -105,3 +105,10 @@ intent 41 to test the ₹2,000 rule where the dish exists.
   and `WEB_ORIGINS`. Optionally set `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, and `FRONTEND_URL` for 1-hour signup verification and order status emails. Run one instance: chat turns are locked in memory.
 - **Frontend (Vercel):** Root directory `frontend`, build command `npm run build`, output directory `dist`.
   Set `VITE_API_URL` to the deployed backend URL.
+
+## Feature status
+- **Done:** Signup/login with Argon2 + password rules, 1-hour Brevo email consent & order placed/delivered emails, `/api/eval/token`, profile management, search/menu/cart/orders REST API, 8-tool Streamable HTTP `/mcp` server, Genie agent (multi-turn, 7-day dated order history, Hinglish support + English reply safety net), React frontend (SSE chat, tool trace, cart & order status), 25 pytest tests (90%+ coverage), and 41/41 evals (0 violations).
+- **Not built:** Voice input, group orders.
+
+## AI usage log
+- Used AI coding assistance (Antigravity) to review the reorganized backend structure, add the adversarial `/mcp` pytest suite (`tests/test_mcp.py`), debug startup/env-check ordering and background thread email scheduling, refine `agent/prompt.py` + `agent/confirm.py` (`hidden_for_you`, Hinglish parsing, `looks_hinglish` / `_to_english` safety net) after eval runs, and update documentation. All generated changes were verified locally with `pytest` and `evals/run.py`.
