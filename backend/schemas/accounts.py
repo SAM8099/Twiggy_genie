@@ -33,6 +33,10 @@ class Login(BaseModel):
     password: str
 
 
+class VerifyEmail(BaseModel):
+    token: str
+
+
 class ProfileUpdate(Profile):
     address: str
     lat: float | None = None

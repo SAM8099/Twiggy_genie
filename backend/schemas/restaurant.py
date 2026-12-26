@@ -32,6 +32,10 @@ class RestaurantOut(BaseModel):
 
 class SearchOut(BaseModel):
     restaurants: list[RestaurantOut]
+    hidden_for_you: dict[str, int] = Field(
+        default_factory=dict,
+        description="Dishes that matched the request but are hidden by this user's diet or "
+                    "allergens, counted by reason. Use it to explain an empty result.")
 
 
 class MenuOut(BaseModel):
@@ -71,3 +75,4 @@ class OrderOut(BaseModel):
     items: list[CartItem]
     total: int
     address: str
+    created_at: float

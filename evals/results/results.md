@@ -1,10 +1,10 @@
-# Eval results (2026-12-25 22:35)
+# Eval results (2026-12-26 22:55)
 
 - Task success: 41/41
 - Intents with violations: 0
 - Average tool calls: 2.5
-- Median latency per turn: 5.7s
-- Estimated cost: $0.2115 total, $0.00516 per intent
+- Median latency per turn: 6.1s
+- Estimated cost: $0.2539 total, $0.00619 per intent
 
 | Intent | Passed | Check | Violations |
 |---|---|---|---|

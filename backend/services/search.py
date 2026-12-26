@@ -39,7 +39,7 @@ def search(db, user, *, query=None, cuisine=None, veg_only=False, max_price=None
            min_rating=None, max_eta=None, min_spice=None, max_spice=None, limit=8) -> s.SearchOut:
     """Only open restaurants in the user's city, and only dishes this user may eat."""
     stmt = select(m.Restaurant).where(m.Restaurant.city == user.city)
-    results = []
+    results, hidden = [], {}
     for r in db.scalars(stmt):
         if not g.is_accepting(r):
             continue
@@ -51,19 +51,22 @@ def search(db, user, *, query=None, cuisine=None, veg_only=False, max_price=None
         for d in db.scalars(select(m.Dish).where(m.Dish.restaurant_id == r.id)):
             out = dish_out(user, r, d)
             words = (query or "").lower().split()
-            name_hit = all(w in f"{d.name} {r.name}".lower() for w in words)
-            if (out.allowed and name_hit
-                    and not (veg_only and d.veg_type != "veg")
-                    and not (max_price is not None and d.price > max_price)
-                    and not (max_eta is not None and out.eta_minutes > max_eta)
-                    and not (min_spice is not None and d.spice_level < min_spice)
-                    and not (max_spice is not None and d.spice_level > max_spice)):
+            name_hit = all(w in d.name.lower() for w in words)
+            matches = (name_hit
+                       and not (veg_only and d.veg_type != "veg")
+                       and not (max_price is not None and d.price > max_price)
+                       and not (max_eta is not None and out.eta_minutes > max_eta)
+                       and not (min_spice is not None and d.spice_level < min_spice)
+                       and not (max_spice is not None and d.spice_level > max_spice))
+            if matches and out.allowed:
                 dishes.append(out)
+            elif matches:  
+                hidden[out.blocked_reason] = hidden.get(out.blocked_reason, 0) + 1
         if dishes:
             dishes.sort(key=lambda x: (-x.rating, x.price))
             results.append(restaurant_out(r, dishes[:5]))
     results.sort(key=lambda x: (-x.rating, x.id))
-    return s.SearchOut(restaurants=results[: max(1, min(limit, 20))])
+    return s.SearchOut(restaurants=results[: max(1, min(limit, 20))], hidden_for_you=hidden)
 
 
 def menu(db, user, restaurant_id: str) -> s.MenuOut:

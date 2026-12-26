@@ -5,7 +5,7 @@ import time
 
 from sqlalchemy import select, update
 
-from services import cart as carts
+from services import cart as carts, mailer
 from app import config
 from schemas.restaurant import PreviewOut, OrderOut
 from services import guardrails as g
@@ -80,7 +80,9 @@ def place(db, user, confirmation_id: str) -> OrderOut:
     cart.items, cart.restaurant_id = {}, None
     cart.version += 1
     db.commit()
-    return describe(db, order)
+    out = describe(db, order)
+    mailer.schedule_order_emails(out.order_id, user.email, out.restaurant_name, out.total, out.address)
+    return out
 
 
 def status_of(order, now: float | None = None) -> str:
@@ -94,7 +96,7 @@ def status_of(order, now: float | None = None) -> str:
 def describe(db, order) -> OrderOut:
     return OrderOut(order_id=order.id, status=status_of(order), items=order.items,
                       restaurant_name=db.get(m.Restaurant, order.restaurant_id).name,
-                      total=order.total, address=order.address)
+                      total=order.total, address=order.address, created_at=order.created_at)
 
 
 def history(db, user, limit=10, since: float | None = None) -> list[OrderOut]:
@@ -126,4 +128,6 @@ def cancel(db, user, order_id: str) -> OrderOut:
         raise DomainError("cannot_cancel", f"Order is already {status_of(order)}")
     order.cancelled = True
     db.commit()
-    return describe(db, order)
+    out = describe(db, order)
+    mailer.schedule_order_emails(out.order_id, user.email, out.restaurant_name, out.total, out.address)
+    return out

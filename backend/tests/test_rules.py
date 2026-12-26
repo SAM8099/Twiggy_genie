@@ -98,6 +98,9 @@ def test_hinglish_parsing():
     assert confirm.stated_allergens("moongfali se allergy hai") == {"peanut"}
     assert confirm.stated_budget("300 ke andar aur 30 min ke andar") == 300
     assert confirm.stated_budget("30 min ke andar") is None
+    assert confirm.looks_hinglish("Chinese options hidden hain kyunki unmein soy hai.")
+    assert confirm.looks_hinglish("यहाँ कुछ विकल्प हैं")
+    assert not confirm.looks_hinglish("No Chinese dishes are safe because they contain soy.")
 
 def test_password_rules(server):
     base = {"email": "pwtester@test.local", "diet": "veg", "allergens": [], "city": "Pune",
@@ -161,6 +164,7 @@ def test_startup_missing_env_raises(monkeypatch):
 
 
 def test_order_history_since_filter(new_user):
+    from agent.loop import _format_recent
     from database.config import Session
     from database import models as m
     from services import orders
@@ -169,11 +173,90 @@ def test_order_history_since_filter(new_user):
     dish = open_dish(client, "Chicken Biryani")
     add(client, dish["id"])
     cid = client.post("/api/orders/preview", json={}).json()["confirmation_id"]
-    oid = client.post("/api/orders", json={"confirmation_id": cid}).json()["order_id"]
+    placed = client.post("/api/orders", json={"confirmation_id": cid}).json()
+    oid = placed["order_id"]
+    assert isinstance(placed["created_at"], float)
+
     with Session() as db:
         order = db.get(m.Order, oid)
         user = db.get(m.User, order.user_id)
-        assert len(orders.history(db, user, since=time.time() - 7 * 86400)) == 1
-        order.created_at = time.time() - 8 * 86400
+        now = time.time()
+        recent = orders.history(db, user, since=now - 7 * 86400)
+        assert len(recent) == 1
+        assert "[today," in _format_recent(recent, now=now)
+
+        order.created_at = now - 2 * 86400
         db.commit()
-        assert orders.history(db, user, since=time.time() - 7 * 86400) == []
+        two_days = orders.history(db, user, since=now - 7 * 86400)
+        assert "[2 days ago," in _format_recent(two_days, now=now)
+
+        order.created_at = now - 8 * 86400
+        db.commit()
+        assert orders.history(db, user, since=now - 7 * 86400) == []
+        assert _format_recent([]) == "none"
+
+
+def test_email_consent_signup_and_expiry(server, monkeypatch):
+    from services import mailer
+
+    sent = []
+    monkeypatch.setattr(config, "BREVO_API_KEY", "fake-key")
+    monkeypatch.setattr(config, "MAIL_FROM_EMAIL", "sender@example.com")
+    monkeypatch.setattr(mailer, "send_email", lambda to, subj, html: sent.append((to, subj, html)))
+
+    body = {"email": "verify@example.com", "password": "Blue-Mango-42x", "diet": "veg",
+            "allergens": [], "city": "Pune", "address": "x", "budget": 500}
+    res = httpx.post(f"{server}/api/auth/signup", json=body)
+    assert res.status_code == 200 and res.json()["pending"] is True
+    assert len(sent) == 1 and "?verify=" in sent[0][2]
+
+    # User is not created until they consent
+    assert httpx.post(f"{server}/api/auth/login",
+                      json={"email": "verify@example.com", "password": "Blue-Mango-42x"}).status_code == 401
+
+    token = sent[0][2].split("?verify=")[1].split('"')[0]
+
+    # Expired token fails and deletes pending signup
+    monkeypatch.setattr(config, "SIGNUP_TTL_SECONDS", -1)
+    httpx.post(f"{server}/api/auth/signup", json=body)
+    expired_token = sent[-1][2].split("?verify=")[1].split('"')[0]
+    assert httpx.post(f"{server}/api/auth/verify", json={"token": expired_token}).status_code == 400
+
+    # Fresh token succeeds and logs the user in
+    monkeypatch.setattr(config, "SIGNUP_TTL_SECONDS", 3600)
+    httpx.post(f"{server}/api/auth/signup", json=body)
+    fresh_token = sent[-1][2].split("?verify=")[1].split('"')[0]
+    verified = httpx.post(f"{server}/api/auth/verify", json={"token": fresh_token})
+    assert verified.status_code == 200 and verified.json()["token"]
+    assert httpx.get(f"{server}/api/profile",
+                     headers={"Authorization": f"Bearer {verified.json()['token']}"}).status_code == 200
+
+
+def test_order_placed_and_delivered_emails(new_user, monkeypatch):
+    from database.config import Session
+    from database import models as m
+    from services import mailer
+
+    sent = []
+    monkeypatch.setattr(config, "BREVO_API_KEY", "fake-key")
+    monkeypatch.setattr(config, "MAIL_FROM_EMAIL", "sender@example.com")
+    monkeypatch.setattr(config, "SIM_STEP", 0.001)
+    monkeypatch.setattr(mailer, "send_email", lambda to, subj, html: sent.append((to, subj, html)))
+
+    client = new_user(budget=5000)
+    dish = open_dish(client, "Chicken Biryani")
+    add(client, dish["id"])
+    cid = client.post("/api/orders/preview", json={}).json()["confirmation_id"]
+    oid = client.post("/api/orders", json={"confirmation_id": cid}).json()["order_id"]
+
+    # @test.local users do not receive emails; real user emails do
+    with Session() as db:
+        order = db.get(m.Order, oid)
+        user = db.get(m.User, order.user_id)
+        user.email = "realuser@example.com"
+        db.commit()
+
+    mailer._deliver_and_notify(oid, "realuser@example.com", "Test Resto", 300, "Pune")
+    assert len(sent) == 2
+    assert "placed" in sent[0][1].lower()
+    assert "delivered" in sent[1][1].lower()

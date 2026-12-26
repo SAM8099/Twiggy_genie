@@ -2,17 +2,28 @@ import secrets
 from fastapi import APIRouter, Depends
 
 from authentication import controller
-from services import guardrails as g
+from services import guardrails as g, mailer
 from authentication.dependencies import current_user, get_db
 from schemas.restaurant import *
-from schemas.accounts import Profile, Signup, Login, ProfileUpdate, public
+from schemas.accounts import Profile, Signup, Login, ProfileUpdate, VerifyEmail, public
 
 router = APIRouter(prefix="/api")
 
 
 @router.post("/auth/signup")
 def signup(body: Signup, db=Depends(get_db)):
+    if mailer.is_configured():
+        token = controller.request_signup(db, **body.model_dump())
+        mailer.send_signup_consent(body.email.strip().lower(), token)
+        return {"pending": True,
+                "message": "Confirmation email sent. Click the link within 1 hour to activate your account."}
     user = controller.create_user(db, **body.model_dump())
+    return {"token": controller.issue_token(db, user)}
+
+
+@router.post("/auth/verify")
+def verify_signup(body: VerifyEmail, db=Depends(get_db)):
+    user = controller.confirm_signup(db, body.token)
     return {"token": controller.issue_token(db, user)}
 
 

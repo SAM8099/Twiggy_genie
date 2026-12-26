@@ -23,3 +23,9 @@ LLM_MODEL = os.getenv("LLM_MODEL") or None
 PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M") or "0.75")
 PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M") or "3.75")
 MCP_URL = os.getenv("MCP_URL") or None
+
+BREVO_API_KEY = (os.getenv("BREVO_API_KEY") or "").strip()
+MAIL_FROM_EMAIL = (os.getenv("MAIL_FROM_EMAIL") or "").strip()
+MAIL_FROM_NAME = (os.getenv("MAIL_FROM_NAME") or "Twiggy Genie").strip()
+FRONTEND_URL = (os.getenv("FRONTEND_URL") or (WEB_ORIGINS[0] if WEB_ORIGINS else "http://localhost:3000")).rstrip("/")
+SIGNUP_TTL_SECONDS = int(os.getenv("SIGNUP_TTL_SECONDS") or "3600")

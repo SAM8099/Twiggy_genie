@@ -7,6 +7,8 @@ import asyncio
 import json
 import time
 from collections import defaultdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import httpx
 import httpx2
 from mcp import Client
@@ -31,7 +33,7 @@ async def call_llm(messages: list, tools: list) -> dict:
             response = await http.post(
                 f"{config.LLM_BASE_URL}/chat/completions",
                 headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                json={"model": config.LLM_MODEL, "messages": messages, "tools": tools})
+                json={"model": config.LLM_MODEL, "messages": messages, "tools": tools, "temperature": 0})
             if response.status_code not in (429, 500, 502, 503) or attempt == 2:
                 break
             await asyncio.sleep(2 ** attempt)
@@ -93,6 +95,33 @@ async def run(user_id: int, token: str, message: str, llm=call_llm):
                 yield event
 
 
+def _format_recent(past: list, now: float | None = None) -> str:
+    if not past:
+        return "none"
+    ist = ZoneInfo("Asia/Kolkata")
+    now_dt = datetime.fromtimestamp(now or time.time(), tz=ist)
+    lines = []
+    for o in past:
+        dt = datetime.fromtimestamp(o.created_at, tz=ist)
+        days = (now_dt.date() - dt.date()).days
+        when = "today" if days == 0 else "yesterday" if days == 1 else f"{days} days ago"
+        items = ", ".join(f"{i.quantity}x {i.name}" for i in o.items)
+        lines.append(f"[{when}, {dt:%Y-%m-%d %H:%M} IST, {o.status}, ₹{o.total}] {o.restaurant_name}: {items}")
+    return "; ".join(lines)
+
+
+async def _to_english(reply: str, llm, usage: dict) -> str:
+    answer = await llm(
+        [{"role": "system", "content": "Translate this food-ordering reply into brief natural English. "
+                                       "Keep all dish names, restaurant names, numbers, and prices exact."},
+         {"role": "user", "content": reply}],
+        [],
+    )
+    for key in usage:
+        usage[key] += answer["usage"].get(key, 0)
+    return answer["message"].get("content") or reply
+
+
 async def _turn(client, user_id, message, llm):
     with Session() as db:
         user = db.get(m.User, user_id)
@@ -106,8 +135,7 @@ async def _turn(client, user_id, message, llm):
             user.allergens = sorted(set(user.allergens) | set(new))
             db.commit()
             yield {"type": "notice", "text": f"Added to your allergens: {', '.join(new)}"}
-        recent = "; ".join(f"{o.restaurant_name}: " + ", ".join(i.name for i in o.items)
-                           for o in orders.history(db, user, limit=20, since=time.time() - 7 * 86400)) or "none"
+        recent = _format_recent(orders.history(db, user, limit=20, since=time.time() - 7 * 86400))
         system = SYSTEM.format(diet=user.diet, allergens=user.allergens or "none",
                                city=user.city, budget=user.budget, recent=recent)
 
@@ -167,6 +195,8 @@ async def _turn(client, user_id, message, llm):
             if reply:
                 break
         reply = reply or "I couldn't finish that. Could you narrow it down?"
+        if not next_pending and not confirm.looks_hinglish(message) and confirm.looks_hinglish(reply):
+            reply = await _to_english(reply, llm, usage)
 
     if not (history[-1]["role"] == "assistant" and history[-1].get("content") == reply):
         history.append({"role": "assistant", "content": reply})

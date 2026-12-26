@@ -1,11 +1,13 @@
+import re
 import secrets
+import time
 from statistics import mean
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
-import re
 
+from app import config
 from database import models as m
 from services import guardrails as g
 from services.errors import DomainError
@@ -29,6 +31,62 @@ def create_user(db, *, email, password, diet, allergens, city, budget=500,
                   address=address or f"Central {city}",
                   lat=centre_lat if lat is None else lat, lng=centre_lng if lng is None else lng)
     db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise DomainError("email_taken", "That email is already registered", 409)
+    return user
+
+
+def purge_expired_signups(db) -> None:
+    db.execute(delete(m.PendingSignup).where(m.PendingSignup.expires_at < time.time()))
+
+
+def request_signup(db, *, email, password, diet, allergens, city, budget=500,
+                   address=None, lat=None, lng=None) -> str:
+    clean_email = email.strip().lower()
+    purge_expired_signups(db)
+    if db.scalars(select(m.User).where(m.User.email == clean_email)).first():
+        raise DomainError("email_taken", "That email is already registered", 409)
+    city, centre_lat, centre_lng = city_centre(db, city)
+    db.execute(delete(m.PendingSignup).where(m.PendingSignup.email == clean_email))
+    token = secrets.token_urlsafe(32)
+    db.add(m.PendingSignup(
+        hash=digest(token),
+        email=clean_email,
+        password_hash=hasher.hash(password),
+        diet=diet,
+        allergens=g.normalise_allergens(allergens),
+        city=city,
+        address=address or f"Central {city}",
+        lat=centre_lat if lat is None else lat,
+        lng=centre_lng if lng is None else lng,
+        budget=budget,
+        expires_at=time.time() + config.SIGNUP_TTL_SECONDS,
+    ))
+    db.commit()
+    return token
+
+
+def confirm_signup(db, token: str) -> m.User:
+    now = time.time()
+    row = db.get(m.PendingSignup, digest(token or ""))
+    if not row or row.expires_at < now:
+        if row:
+            db.delete(row)
+        purge_expired_signups(db)
+        db.commit()
+        raise DomainError("invalid_verification",
+                          "Verification link is invalid or expired. Please sign up again.")
+    user = m.User(
+        email=row.email, password_hash=row.password_hash, diet=row.diet,
+        allergens=row.allergens, city=row.city, address=row.address,
+        lat=row.lat, lng=row.lng, budget=row.budget,
+    )
+    db.add(user)
+    db.delete(row)
+    purge_expired_signups(db)
     try:
         db.commit()
     except IntegrityError:

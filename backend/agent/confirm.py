@@ -25,6 +25,12 @@ BUDGET = re.compile(
     r"(?:rupees?|rs\.?|inr)?\s*(?:ke\s+andar|ke\s+neeche|ke\s+niche|se\s+kam|tak)\b",
     re.I,
 )
+HINGLISH = re.compile(
+    r"[\u0900-\u097F]|"
+    r"\b(?:hai|hain|haan|nahi|nhi|kyunki|unmein|mein|kuch|bina|chahiye|"
+    r"dikhao|batao|karo|karna|kar\s+do|theek|thik|aap|aapke|ke\s+andar|se\s+kam)\b",
+    re.I,
+)
 
 
 def is_yes(message: str) -> bool:
@@ -41,3 +47,7 @@ def stated_allergens(message: str) -> set[str]:
 def stated_budget(message: str) -> int | None:
     found = [int(a or b) for a, b in BUDGET.findall(message.replace(",", ""))]
     return found[-1] if found else None
+
+
+def looks_hinglish(text: str) -> bool:
+    return bool(HINGLISH.search(text or ""))

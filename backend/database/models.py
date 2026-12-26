@@ -25,6 +25,21 @@ class Token(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
 
+class PendingSignup(Base):
+    __tablename__ = "pending_signups"
+    hash: Mapped[str] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(index=True)
+    password_hash: Mapped[str]
+    diet: Mapped[str]
+    allergens: Mapped[list] = mapped_column(JSON)
+    city: Mapped[str]
+    address: Mapped[str]
+    lat: Mapped[float]
+    lng: Mapped[float]
+    budget: Mapped[int]
+    expires_at: Mapped[float]
+
+
 class Restaurant(Base):
     __tablename__ = "restaurants"
     id: Mapped[str] = mapped_column(primary_key=True)
