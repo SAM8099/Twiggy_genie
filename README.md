@@ -4,7 +4,7 @@ Commerce API, MCP server, Genie agent and React web app.
 
 ## Run locally (Python 3.12)
 ```bash
-cp .env.example backend/.env        # add LLM_API_KEY (only needed for chat and evals)
+cp .env.example backend/.env        # fill in required settings (LLM_*, WEB_ORIGINS, MCP_URL); BREVO_* is optional
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -39,13 +39,13 @@ server-sent events: `notice`, `tool_call`, `tool_result`, `message`, `cart`, `do
 cd backend && python -m pytest          # no LLM key needed
 cd .. && python evals/run.py            # server must be running with a real key
 ```
-## Eval results (2026-12-25 22:35)
+## Eval results (2026-12-26 22:55)
 
 - Task success: 41/41
 - Intents with violations: 0
 - Average tool calls: 2.5
-- Median latency per turn: 5.7s
-- Estimated cost: $0.2115 total, $0.00516 per intent
+- Median latency per turn: 6.1s
+- Estimated cost: $0.2539 total, $0.00619 per intent
 
 | Intent | Passed | Check | Violations |
 |---|---|---|---|
@@ -101,7 +101,7 @@ intent 41 to test the ₹2,000 rule where the dish exists.
 
 ## Deploy
 - **Backend (Render / Railway):** Root directory `backend`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-  Set `DATABASE_URL`, `DATA_DIR` (if `../data` is not deployed with it), `LLM_API_KEY`, `LLM_MODEL`, `MCP_URL`
-  and `WEB_ORIGINS`. Run one instance: chat turns are locked in memory.
+  Set `DATABASE_URL`, `DATA_DIR` (if `../data` is not deployed with it), `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `MCP_URL`,
+  and `WEB_ORIGINS`. Optionally set `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, and `FRONTEND_URL` for 1-hour signup verification and order status emails. Run one instance: chat turns are locked in memory.
 - **Frontend (Vercel):** Root directory `frontend`, build command `npm run build`, output directory `dist`.
   Set `VITE_API_URL` to the deployed backend URL.
