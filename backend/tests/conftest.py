@@ -30,8 +30,10 @@ def server():
     srv = uvicorn.Server(uvicorn.Config(app, port=PORT, log_level="warning"))
     thread = threading.Thread(target=srv.run, daemon=True)
     thread.start()
-    while not srv.started:
+    while not srv.started and thread.is_alive():
         time.sleep(0.05)
+    if not srv.started:
+        raise RuntimeError("Test server failed to start")
     yield f"http://127.0.0.1:{PORT}"
     srv.should_exit = True
     thread.join(5)
